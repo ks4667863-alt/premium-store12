@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reviews - PLATINUM CARDS</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+        body { background: #0a0618; color: #e8e6f0; min-height: 100vh; }
+
+        .header {
+            background: #14102a;
+            padding: 16px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #6d28d9;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .logo { font-size: 1.6rem; font-weight: 800; color: #fbbf24; }
+        .logo span { color: #ffffff; }
+        .logo i { color: #8b5cf6; margin-right: 6px; }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .header-right .nav-link {
+            color: #a5a0b8;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .header-right .nav-link:hover { color: #fbbf24; }
+        .header-right .nav-link.active { color: #fbbf24; }
+
+        .order-counter {
+            background: #2d1b4e;
+            padding: 6px 16px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid #6d28d9;
+        }
+        .order-counter .number { color: #fbbf24; font-weight: 700; font-size: 1.1rem; }
+        .order-counter .label { color: #a5a0b8; font-size: 0.7rem; }
+
+        .reviews-page {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        .reviews-page h1 {
+            color: #fbbf24;
+            font-size: 2.2rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+        .reviews-page .sub {
+            color: #a5a0b8;
+            margin-bottom: 30px;
+            font-size: 1rem;
+        }
+
+        .reviews-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+        .review-card {
+            background: #14102a;
+            padding: 24px;
+            border-radius: 16px;
+            border: 1px solid #2d1b4e;
+            transition: 0.3s;
+        }
+        .review-card:hover { border-color: #fbbf24; transform: translateY(-4px); }
+        .review-card .stars { color: #fbbf24; font-size: 1.1rem; margin-bottom: 8px; }
+        .review-card .text { color: #c5c0d8; font-size: 0.95rem; line-height: 1.6; }
+        .review-card .author {
+            color: #a5a0b8;
+            font-size: 0.85rem;
+            margin-top: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            border-top: 1px solid #2d1b4e;
+            padding-top: 12px;
+        }
+        .review-card .author .verified { color: #22c55e; font-size: 0.7rem; }
+        .review-card .date { color: #6d6a80; font-size: 0.7rem; }
+
+        .footer {
+            background: #14102a;
+            padding: 30px 40px;
+            text-align: center;
+            border-top: 1px solid #2d1b4e;
+            color: #6d6a80;
+            font-size: 0.85rem;
+            margin-top: 40px;
+        }
+        .footer strong { color: #fbbf24; }
+
+        @media (max-width: 1100px) {
+            .reviews-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 700px) {
+            .reviews-grid { grid-template-columns: 1fr; }
+            .header { flex-direction: column; padding: 12px 20px; }
+            .header-right { justify-content: center; gap: 12px; }
+            .reviews-page { padding: 0 12px; }
+            .reviews-page h1 { font-size: 1.6rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div class="logo"><i class="fas fa-crown"></i> PLATINUM <span>CARDS</span></div>
+
+        <div class="header-right">
+            <a href="reviews.html" class="nav-link active"><i class="fas fa-star" style="color:#fbbf24;"></i> Reviews</a>
+            <a href="index.html" class="nav-link"><i class="fas fa-home"></i> Home</a>
+            <div class="order-counter">
+                <span class="label">✅ Orders Done</span>
+                <span class="number" id="orderCounter">64</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="reviews-page">
+        <h1><i class="fas fa-star" style="color:#fbbf24;"></i> Customer Reviews</h1>
+        <p class="sub">See what our customers say about our premium digital cards</p>
+
+        <div class="reviews-grid" id="reviewsContainer">
+            <!-- Reviews loaded from localStorage -->
+        </div>
+    </div>
+
+    <footer class="footer">
+        <strong>PLATINUM CARDS</strong> · Premium Digital Cards · Visa · MasterCard · BTC / USDT Accepted
+        <br><span style="opacity:0.6;">© 2026 Platinum Cards. All Rights Reserved.</span>
+    </footer>
+
+    <script>
+        function loadReviews() {
+            let reviews = JSON.parse(localStorage.getItem('reviews') || '[]');
+
+            if (reviews.length === 0) {
+                reviews = [
+                    { id: 1, name: 'Ahmed Khan', text: 'Amazing service! Got my Visa card within 30 minutes. Highly recommended!', stars: 5, date: 'July 14, 2026', verified: true, country: '🇵🇰 Pakistan' },
+                    { id: 2, name: 'Sara Ali', text: 'I was skeptical at first but everything worked perfectly. The card works everywhere!', stars: 5, date: 'July 12, 2026', verified: true, country: '🇦🇪 UAE' },
+                    { id: 3, name: 'Michael Chen', text: 'Quick delivery and great support. Will definitely buy again!', stars: 4, date: 'July 10, 2026', verified: true, country: '🇸🇬 Singapore' },
+                    { id: 4, name: 'Fatima Noor', text: 'Best place to buy digital cards. Trustworthy and fast delivery.', stars: 5, date: 'July 8, 2026', verified: true, country: '🇸🇦 Saudi Arabia' },
+                    { id: 5, name: 'Usman Raza', text: 'Perfect for online shopping. No issues at all. 5 stars!', stars: 5, date: 'July 6, 2026', verified: true, country: '🇵🇰 Pakistan' },
+                    { id: 6, name: 'Emma Wilson', text: 'The MasterCard worked great. Customer support was very helpful.', stars: 4, date: 'July 4, 2026', verified: true, country: '🇬🇧 UK' },
+                    { id: 7, name: 'Zain Malik', text: 'I received my card details in 45 minutes. Everything worked perfectly!', stars: 5, date: 'July 2, 2026', verified: true, country: '🇵🇰 Pakistan' },
+                    { id: 8, name: 'Lisa Wang', text: 'Very reliable service. I have used their cards multiple times.', stars: 5, date: 'June 30, 2026', verified: true, country: '🇨🇳 China' },
+                    { id: 9, name: 'Mohammed Al-Fahd', text: 'Great value for money. The card worked immediately. Support is professional.', stars: 5, date: 'June 28, 2026', verified: true, country: '🇰🇼 Kuwait' }
+                ];
+                localStorage.setItem('reviews', JSON.stringify(reviews));
+            }
+
+            const container = document.getElementById('reviewsContainer');
+            let html = '';
+
+            reviews.forEach(review => {
+                const starsHtml = '⭐'.repeat(review.stars) + '☆'.repeat(5 - review.stars);
+                html += `
+                    <div class="review-card">
+                        <div class="stars">${starsHtml}</div>
+                        <div class="text">"${review.text}"</div>
+                        <div class="author">
+                            <strong>${review.name}</strong>
+                            ${review.country ? `<span>${review.country}</span>` : ''}
+                            ${review.verified ? '<span class="verified"><i class="fas fa-check-circle"></i> Verified</span>' : ''}
+                            <span class="date">${review.date}</span>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function updateOrderCounter() {
+            let count = localStorage.getItem('orderCounter');
+            if (!count) {
+                count = 64;
+                localStorage.setItem('orderCounter', count);
+                localStorage.setItem('lastIncrementTime', Date.now().toString());
+            }
+
+            const lastTime = parseInt(localStorage.getItem('lastIncrementTime') || Date.now());
+            const now = Date.now();
+            const hoursPassed = (now - lastTime) / (1000 * 60 * 60);
+
+            if (hoursPassed >= 5) {
+                const increments = Math.floor(hoursPassed / 5);
+                count = parseInt(count) + increments;
+                localStorage.setItem('orderCounter', count);
+                localStorage.setItem('lastIncrementTime', (now - (hoursPassed % 5) * 60 * 60 * 1000).toString());
+            }
+
+            document.getElementById('orderCounter').textContent = count;
+        }
+
+        loadReviews();
+        updateOrderCounter();
+        setInterval(updateOrderCounter, 60000);
+
+        console.log('⭐ Reviews page loaded');
+        console.log('📊 Total Reviews: ' + JSON.parse(localStorage.getItem('reviews') || '[]').length);
+        console.log('📊 Orders Done: ' + localStorage.getItem('orderCounter'));
+    </script>
+
+</body>
+</html>
